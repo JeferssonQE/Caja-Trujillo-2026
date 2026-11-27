@@ -3,307 +3,753 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Caja Trujillo — Prototipo</title>
+  <title>AsesorClima — Caja Trujillo</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <style>
+    :root {
+      --blue: #003087;
+      --blue-dark: #001f5c;
+      --blue-mid: #0a4db5;
+      --yellow: #e8b800;
+      --rojo: #dc2626;
+      --rojo-bg: #fef2f2;
+      --amarillo: #d97706;
+      --amarillo-bg: #fffbeb;
+      --verde: #16a34a;
+      --verde-bg: #f0fdf4;
+      --gris: #6b7280;
+      --gris-bg: #f9fafb;
+      --favorable: #0284c7;
+      --moderado: #d97706;
+      --vulnerable: #dc2626;
+      --sin-info: #94a3b8;
+      --border: #e5e7eb;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --panel-w: 400px;
+    }
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      background: #f5f7fa;
-      color: #1a1a2e;
-      min-height: 100vh;
+    html, body { height: 100%; font-family: 'Segoe UI', system-ui, sans-serif; color: var(--text); overflow: hidden; }
+
+    /* ── HEADER ── */
+    #header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      height: 52px;
+      background: var(--blue);
+      display: flex; align-items: center; gap: 12px;
+      padding: 0 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.3);
+    }
+    #header .logo {
+      width: 34px; height: 34px; border-radius: 7px;
+      background: var(--yellow);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: .85rem; color: var(--blue); flex-shrink: 0;
+    }
+    #header .brand { flex: 1; }
+    #header .brand h1 { font-size: .95rem; color: #fff; font-weight: 700; line-height: 1.1; }
+    #header .brand p  { font-size: .7rem; color: rgba(255,255,255,.6); }
+    #header .advisor  {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,.1); border-radius: 20px;
+      padding: 4px 12px 4px 6px;
+    }
+    #header .advisor .av {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--yellow); display: flex; align-items: center; justify-content: center;
+      font-size: .7rem; font-weight: 800; color: var(--blue);
+    }
+    #header .advisor span { font-size: .78rem; color: rgba(255,255,255,.85); }
+    #header .alert-pill {
+      background: var(--rojo); color: #fff; border-radius: 20px;
+      padding: 3px 10px; font-size: .72rem; font-weight: 700;
+      display: flex; align-items: center; gap: 4px; white-space: nowrap;
+    }
+    #header .alert-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: blink 1.2s infinite; }
+
+    /* ── STATS STRIP ── */
+    #stats {
+      position: fixed; top: 52px; left: 0; right: 0; z-index: 999;
+      height: 52px;
+      background: var(--blue-dark);
+      display: flex; align-items: center;
+      padding: 0 16px; gap: 0;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+    .stat-item {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      border-right: 1px solid rgba(255,255,255,.12);
+      padding: 0 8px;
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-item .val { font-size: 1rem; font-weight: 700; color: #fff; line-height: 1.1; }
+    .stat-item .lbl { font-size: .62rem; color: rgba(255,255,255,.55); text-transform: uppercase; letter-spacing: .04em; }
+    .stat-item .val.red    { color: #f87171; }
+    .stat-item .val.yellow { color: #fcd34d; }
+    .stat-item .val.green  { color: #4ade80; }
+
+    /* ── LAYOUT ── */
+    #layout {
+      position: fixed;
+      top: 104px; bottom: 0; left: 0; right: 0;
       display: flex;
-      flex-direction: column;
     }
 
-    header {
-      background: #003087;
-      color: white;
-      padding: 1rem 2rem;
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-    }
-    header .logo {
-      width: 42px;
-      height: 42px;
-      background: #e8b800;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 1.1rem;
-      color: #003087;
-    }
-    header h1 { font-size: 1.3rem; font-weight: 600; }
-    header p { font-size: 0.8rem; opacity: 0.75; }
+    /* ── MAP ── */
+    #map { flex: 1; }
 
-    nav {
-      background: #002070;
-      display: flex;
-      gap: 0;
-      overflow-x: auto;
-    }
-    nav a {
-      color: rgba(255,255,255,0.75);
-      text-decoration: none;
-      padding: 0.75rem 1.25rem;
-      font-size: 0.85rem;
-      white-space: nowrap;
-      transition: all 0.2s;
-      border-bottom: 3px solid transparent;
-    }
-    nav a:hover, nav a.active {
-      color: white;
-      border-bottom-color: #e8b800;
-      background: rgba(255,255,255,0.05);
-    }
-
-    main {
-      flex: 1;
-      max-width: 1100px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 2rem 1.5rem;
-    }
-
-    .hero {
-      background: linear-gradient(135deg, #003087 0%, #0055cc 100%);
-      color: white;
-      border-radius: 16px;
-      padding: 2.5rem;
-      margin-bottom: 2rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-    }
-    .hero h2 { font-size: 1.6rem; margin-bottom: 0.5rem; }
-    .hero p { opacity: 0.85; font-size: 0.95rem; }
-    .hero .balance {
-      text-align: right;
-    }
-    .hero .balance span { display: block; font-size: 0.8rem; opacity: 0.7; margin-bottom: 0.25rem; }
-    .hero .balance strong { font-size: 2rem; font-weight: 700; }
-
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 1.25rem;
-      margin-bottom: 2rem;
-    }
-    .card {
-      background: white;
-      border-radius: 12px;
-      padding: 1.5rem;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      border: 1px solid #e8eaf0;
-      cursor: pointer;
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 6px 20px rgba(0,48,135,0.12);
-    }
-    .card .icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.3rem;
-      margin-bottom: 0.9rem;
-    }
-    .card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.3rem; }
-    .card p { font-size: 0.8rem; color: #666; }
-
-    .icon.blue   { background: #e8f0fe; }
-    .icon.yellow { background: #fef9e7; }
-    .icon.green  { background: #e8f5e9; }
-    .icon.red    { background: #fce4ec; }
-
-    .section-title {
-      font-size: 1rem;
-      font-weight: 700;
-      color: #003087;
-      margin-bottom: 1rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .table-wrap {
-      background: white;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      border: 1px solid #e8eaf0;
+    /* ── SIDE PANEL ── */
+    #panel {
+      width: var(--panel-w); flex-shrink: 0;
+      background: #f8faff;
+      display: flex; flex-direction: column;
+      border-left: 1px solid var(--border);
       overflow: hidden;
     }
-    table { width: 100%; border-collapse: collapse; }
-    th {
-      background: #f0f4ff;
-      text-align: left;
-      padding: 0.85rem 1.25rem;
-      font-size: 0.8rem;
-      color: #555;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+
+    /* forecast banner */
+    .forecast-banner {
+      background: linear-gradient(135deg, #7f1d1d, #991b1b);
+      color: #fff; padding: 8px 14px;
+      display: flex; align-items: flex-start; gap: 8px; flex-shrink: 0;
     }
-    td {
-      padding: 0.85rem 1.25rem;
-      font-size: 0.88rem;
-      border-top: 1px solid #f0f2f7;
+    .forecast-banner .icon { font-size: 1.1rem; margin-top: 1px; }
+    .forecast-banner .fc-body { flex: 1; }
+    .forecast-banner .fc-title { font-size: .78rem; font-weight: 700; }
+    .forecast-banner .fc-sub   { font-size: .68rem; color: rgba(255,255,255,.75); margin-top: 2px; }
+    .forecast-banner .fc-date  { font-size: .65rem; background: rgba(255,255,255,.2); border-radius: 4px; padding: 2px 7px; align-self: center; white-space: nowrap; }
+
+    /* panel header */
+    .panel-head {
+      padding: 10px 14px 0;
+      flex-shrink: 0;
     }
-    tr:hover td { background: #f8faff; }
+    .panel-head .ph-title {
+      font-size: .78rem; font-weight: 700; color: var(--blue);
+      text-transform: uppercase; letter-spacing: .05em;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .panel-head .count-badge {
+      background: var(--blue); color: #fff; border-radius: 10px;
+      padding: 1px 8px; font-size: .68rem; font-weight: 600;
+    }
+
+    /* filters */
+    .filters {
+      display: flex; gap: 6px; padding: 8px 14px;
+      flex-shrink: 0;
+      overflow-x: auto;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+    .flt {
+      border: 1.5px solid var(--border); background: #fff; border-radius: 20px;
+      padding: 3px 10px; font-size: .72rem; font-weight: 600; cursor: pointer;
+      white-space: nowrap; color: var(--text-muted); transition: all .15s;
+    }
+    .flt.active-rojo   { border-color: var(--rojo);    background: var(--rojo-bg);    color: var(--rojo); }
+    .flt.active-all    { border-color: var(--blue);    background: var(--blue);        color: #fff; }
+    .flt.active-verde  { border-color: var(--verde);   background: var(--verde-bg);   color: var(--verde); }
+    .flt.active-amarillo { border-color: var(--amarillo); background: var(--amarillo-bg); color: var(--amarillo); }
+
+    /* alerts list */
+    #alerts-list {
+      flex: 1; overflow-y: auto; padding: 0 10px 10px;
+    }
+    #alerts-list::-webkit-scrollbar { width: 4px; }
+    #alerts-list::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+
+    .alert-card {
+      background: #fff; border-radius: 10px; border: 1.5px solid var(--border);
+      margin-bottom: 8px; padding: 10px 12px; cursor: pointer;
+      transition: all .15s; position: relative; overflow: hidden;
+    }
+    .alert-card::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+    }
+    .alert-card.rojo::before    { background: var(--rojo); }
+    .alert-card.amarillo::before { background: var(--amarillo); }
+    .alert-card.verde::before   { background: var(--verde); }
+    .alert-card.gris::before    { background: var(--gris); }
+    .alert-card:hover { border-color: var(--blue); box-shadow: 0 2px 10px rgba(0,48,135,.1); transform: translateY(-1px); }
+    .alert-card.selected { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(0,48,135,.15); }
+
+    .ac-top { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .ac-num { font-size: .68rem; font-weight: 800; color: var(--text-muted); min-width: 16px; padding-top: 1px; }
+    .ac-info { flex: 1; }
+    .ac-name { font-size: .82rem; font-weight: 700; color: var(--text); line-height: 1.2; }
+    .ac-rubro { font-size: .68rem; color: var(--text-muted); }
+
+    .ac-badges { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; }
     .badge {
-      display: inline-block;
-      padding: 0.2rem 0.6rem;
-      border-radius: 20px;
-      font-size: 0.75rem;
-      font-weight: 600;
+      display: inline-flex; align-items: center; gap: 3px;
+      border-radius: 20px; padding: 2px 7px;
+      font-size: .66rem; font-weight: 700; border: 1.5px solid;
     }
-    .badge.green { background: #e8f5e9; color: #2e7d32; }
-    .badge.yellow { background: #fef9e7; color: #f57f17; }
-    .badge.red { background: #fce4ec; color: #c62828; }
+    .badge.s-rojo     { color: var(--rojo);     background: var(--rojo-bg);     border-color: #fca5a5; }
+    .badge.s-amarillo { color: var(--amarillo);  background: var(--amarillo-bg); border-color: #fcd34d; }
+    .badge.s-verde    { color: var(--verde);     background: var(--verde-bg);    border-color: #86efac; }
+    .badge.s-gris     { color: var(--gris);      background: var(--gris-bg);     border-color: #d1d5db; }
+    .badge.p-favorable  { color: var(--favorable); background: #eff6ff; border-color: #bfdbfe; }
+    .badge.p-moderado   { color: var(--moderado);  background: var(--amarillo-bg); border-color: #fcd34d; }
+    .badge.p-vulnerable { color: var(--vulnerable); background: var(--rojo-bg);   border-color: #fca5a5; }
+    .badge.p-sininfo    { color: var(--sin-info);  background: #f1f5f9; border-color: #e2e8f0; }
 
-    footer {
-      background: #001a5e;
-      color: rgba(255,255,255,0.5);
-      text-align: center;
-      padding: 1.25rem;
-      font-size: 0.78rem;
+    .ac-rec {
+      font-size: .72rem; color: #374151; background: #f8faff;
+      border-radius: 6px; padding: 5px 8px; border-left: 2px solid var(--blue-mid);
+      margin-bottom: 6px; line-height: 1.4;
     }
 
-    .coming-soon-banner {
-      background: #fff8e1;
-      border: 1px solid #ffe082;
-      border-radius: 10px;
-      padding: 0.75rem 1.25rem;
-      font-size: 0.85rem;
-      color: #795548;
-      text-align: center;
-      margin-bottom: 1.75rem;
+    .ac-meta { display: flex; align-items: center; gap: 8px; }
+    .ac-saldo { font-size: .7rem; font-weight: 700; color: var(--blue); }
+    .ac-risk  {
+      font-size: .66rem; padding: 1px 7px; border-radius: 10px; font-weight: 600;
+    }
+    .ac-risk.high   { background: #fef2f2; color: var(--rojo); }
+    .ac-risk.med    { background: #fffbeb; color: var(--amarillo); }
+    .ac-risk.low    { background: #f0fdf4; color: var(--verde); }
+    .ac-date { font-size: .65rem; color: var(--text-muted); margin-left: auto; }
+
+    /* sector summary */
+    .sector-summary {
+      flex-shrink: 0; border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      background: #fff;
+    }
+    .ss-title { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); margin-bottom: 8px; }
+    .ss-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+    .ss-icon { font-size: .85rem; }
+    .ss-name { font-size: .72rem; color: var(--text); flex: 1; }
+    .ss-bar-wrap { width: 80px; height: 5px; background: #e5e7eb; border-radius: 3px; }
+    .ss-bar { height: 5px; border-radius: 3px; }
+    .ss-val { font-size: .68rem; font-weight: 700; color: var(--blue); min-width: 60px; text-align: right; }
+
+    /* ── DETAIL MODAL ── */
+    #detail-overlay {
+      display: none;
+      position: fixed; inset: 0; z-index: 2000;
+      background: rgba(0,0,0,.45); backdrop-filter: blur(2px);
+      align-items: flex-end; justify-content: flex-end;
+    }
+    #detail-overlay.show { display: flex; }
+    #detail-modal {
+      width: var(--panel-w); height: 100%;
+      background: #fff;
+      display: flex; flex-direction: column;
+      animation: slideIn .2s ease;
+    }
+    @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    .dm-header {
+      background: var(--blue); color: #fff;
+      padding: 12px 16px;
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .dm-header .dm-info { flex: 1; }
+    .dm-header h2 { font-size: .95rem; font-weight: 700; }
+    .dm-header p  { font-size: .72rem; opacity: .75; }
+    .dm-close {
+      cursor: pointer; font-size: 1.1rem; opacity: .7;
+      background: none; border: none; color: #fff; padding: 0; line-height: 1;
+    }
+    .dm-body { flex: 1; overflow-y: auto; padding: 14px; }
+    .dm-body::-webkit-scrollbar { width: 4px; }
+    .dm-body::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+
+    .dm-section { margin-bottom: 14px; }
+    .dm-section h3 {
+      font-size: .68rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .05em; color: var(--text-muted); margin-bottom: 8px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .dm-section h3::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    .dm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .dm-kv { background: #f8faff; border-radius: 7px; padding: 8px 10px; border: 1px solid var(--border); }
+    .dm-kv .k { font-size: .63rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+    .dm-kv .v { font-size: .85rem; font-weight: 700; color: var(--text); margin-top: 1px; }
+
+    .sim-box {
+      border-radius: 8px; overflow: hidden; border: 1px solid var(--border);
+    }
+    .sim-row {
+      display: flex; align-items: center; padding: 8px 12px; gap: 10px;
+      border-bottom: 1px solid var(--border); font-size: .75rem;
+    }
+    .sim-row:last-child { border-bottom: none; }
+    .sim-row.header { background: #f1f5f9; font-weight: 700; font-size: .68rem; color: var(--text-muted); text-transform: uppercase; }
+    .sim-row .sc { flex: 1; }
+    .sim-row .sv { font-weight: 700; min-width: 70px; text-align: right; }
+    .sim-row .sd { min-width: 70px; text-align: right; color: var(--verde); font-weight: 700; }
+
+    .rec-action {
+      background: linear-gradient(135deg, #003087, #0a4db5);
+      color: #fff; border-radius: 10px; padding: 12px 14px;
+    }
+    .rec-action .ra-label { font-size: .62rem; opacity: .7; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+    .rec-action .ra-text  { font-size: .82rem; font-weight: 600; line-height: 1.4; }
+    .rec-action .ra-meta  { margin-top: 8px; display: flex; gap: 8px; }
+    .rec-action .ra-chip  { background: rgba(255,255,255,.15); border-radius: 20px; padding: 2px 10px; font-size: .66rem; }
+
+    .dm-footer {
+      flex-shrink: 0; padding: 12px 14px; border-top: 1px solid var(--border);
+      display: flex; gap: 8px;
+    }
+    .btn-primary {
+      flex: 1; background: var(--blue); color: #fff; border: none; border-radius: 8px;
+      padding: 9px; font-size: .78rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-secondary {
+      background: #f1f5f9; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 14px; font-size: .78rem; cursor: pointer;
+    }
+
+    /* leaflet custom marker */
+    .mk { display: flex; align-items: center; justify-content: center; }
+    .mk-inner {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3);
+      display: flex; align-items: center; justify-content: center; font-size: .8rem;
+      cursor: pointer;
+    }
+
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    @media (max-width: 700px) {
+      :root { --panel-w: 100vw; }
+      #layout { flex-direction: column; }
+      #map { flex: none; height: 45%; }
+      #panel { width: 100%; flex: 1; }
     }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="logo">CT</div>
-    <div>
-      <h1>Caja Trujillo</h1>
-      <p>Sistema de Gestión Integral</p>
-    </div>
-  </header>
+<!-- HEADER -->
+<div id="header">
+  <div class="logo">CT</div>
+  <div class="brand">
+    <h1>AsesorClima</h1>
+    <p>Caja Trujillo · Piura</p>
+  </div>
+  <div class="alert-pill"><div class="dot"></div> 3 alertas activas</div>
+  <div class="advisor">
+    <div class="av">MR</div>
+    <span>M. Ríos</span>
+  </div>
+</div>
 
-  <nav>
-    <a href="#" class="active">Inicio</a>
-    <a href="#">Clientes</a>
-    <a href="#">Créditos</a>
-    <a href="#">Ahorros</a>
-    <a href="#">Operaciones</a>
-    <a href="#">Reportes</a>
-    <a href="#">Configuración</a>
-  </nav>
+<!-- STATS STRIP -->
+<div id="stats">
+  <div class="stat-item">
+    <div class="val red">S/ 42,800</div>
+    <div class="lbl">Saldo expuesto</div>
+  </div>
+  <div class="stat-item">
+    <div class="val red">3</div>
+    <div class="lbl">En amenaza</div>
+  </div>
+  <div class="stat-item">
+    <div class="val yellow">3</div>
+    <div class="lbl">Señal mixta</div>
+  </div>
+  <div class="stat-item">
+    <div class="val green">4</div>
+    <div class="lbl">Oportunidad</div>
+  </div>
+  <div class="stat-item">
+    <div class="val">10</div>
+    <div class="lbl">Clientes</div>
+  </div>
+</div>
 
-  <main>
-    <div class="coming-soon-banner">
-      🚧 Prototipo visual — en desarrollo activo. Las funciones están próximamente disponibles.
-    </div>
+<!-- LAYOUT -->
+<div id="layout">
+  <div id="map"></div>
+  <div id="panel">
 
-    <div class="hero">
-      <div>
-        <h2>Bienvenido al Panel</h2>
-        <p>Resumen de operaciones del día — 27 de noviembre, 2026</p>
+    <!-- Forecast banner -->
+    <div class="forecast-banner">
+      <div class="icon">🌧️</div>
+      <div class="fc-body">
+        <div class="fc-title">Alerta SENAMHI — Lluvias intensas</div>
+        <div class="fc-sub">Piura · Pronóstico 72 h · Acumulado estimado: 85 mm</div>
       </div>
-      <div class="balance">
-        <span>Cartera Total</span>
-        <strong>S/ 128,450,000</strong>
-      </div>
-    </div>
-
-    <div class="cards">
-      <div class="card">
-        <div class="icon blue">🏦</div>
-        <h3>Nuevos Créditos</h3>
-        <p>24 solicitudes hoy</p>
-      </div>
-      <div class="card">
-        <div class="icon yellow">👤</div>
-        <h3>Clientes Activos</h3>
-        <p>12,340 registrados</p>
-      </div>
-      <div class="card">
-        <div class="icon green">💰</div>
-        <h3>Depósitos del Día</h3>
-        <p>S/ 340,000 ingresados</p>
-      </div>
-      <div class="card">
-        <div class="icon red">⚠️</div>
-        <h3>Mora Crítica</h3>
-        <p>18 casos pendientes</p>
-      </div>
+      <div class="fc-date">28–30 nov</div>
     </div>
 
-    <div class="section-title">📋 Últimas Operaciones</div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>N° Operación</th>
-            <th>Cliente</th>
-            <th>Tipo</th>
-            <th>Monto</th>
-            <th>Estado</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>OP-20261127-001</td>
-            <td>María López Ruiz</td>
-            <td>Crédito Pyme</td>
-            <td>S/ 15,000</td>
-            <td><span class="badge green">Aprobado</span></td>
-          </tr>
-          <tr>
-            <td>OP-20261127-002</td>
-            <td>Carlos Mendoza Torres</td>
-            <td>Ahorro Plus</td>
-            <td>S/ 2,500</td>
-            <td><span class="badge yellow">Pendiente</span></td>
-          </tr>
-          <tr>
-            <td>OP-20261127-003</td>
-            <td>Rosa Quiliche Vega</td>
-            <td>Crédito Personal</td>
-            <td>S/ 5,000</td>
-            <td><span class="badge green">Aprobado</span></td>
-          </tr>
-          <tr>
-            <td>OP-20261127-004</td>
-            <td>Jorge Aliaga Pérez</td>
-            <td>Crédito Hipotecario</td>
-            <td>S/ 85,000</td>
-            <td><span class="badge red">Revisión</span></td>
-          </tr>
-          <tr>
-            <td>OP-20261127-005</td>
-            <td>Lucía Reyes Castillo</td>
-            <td>Depósito a Plazo</td>
-            <td>S/ 10,000</td>
-            <td><span class="badge green">Aprobado</span></td>
-          </tr>
-        </tbody>
-      </table>
+    <!-- Panel header -->
+    <div class="panel-head">
+      <div class="ph-title">
+        Alertas priorizadas
+        <span class="count-badge">10</span>
+      </div>
     </div>
-  </main>
 
-  <footer>
-    © 2026 Caja Trujillo — Prototipo Interno. Todos los derechos reservados.
-  </footer>
+    <!-- Filters -->
+    <div class="filters">
+      <button class="flt active-all" onclick="filterAlerts('all',this)">Todos</button>
+      <button class="flt" onclick="filterAlerts('rojo',this)">🔴 Amenaza</button>
+      <button class="flt" onclick="filterAlerts('amarillo',this)">🟡 Mixto</button>
+      <button class="flt" onclick="filterAlerts('verde',this)">🟢 Oportunidad</button>
+    </div>
 
+    <!-- Alerts list -->
+    <div id="alerts-list"></div>
+
+    <!-- Sector summary -->
+    <div class="sector-summary">
+      <div class="ss-title">Saldo expuesto por sector</div>
+      <div class="ss-row">
+        <div class="ss-icon">👗</div>
+        <div class="ss-name">Ropa</div>
+        <div class="ss-bar-wrap"><div class="ss-bar" style="width:75%;background:#dc2626"></div></div>
+        <div class="ss-val">S/ 18,500</div>
+      </div>
+      <div class="ss-row">
+        <div class="ss-icon">🔧</div>
+        <div class="ss-name">Ferreterías</div>
+        <div class="ss-bar-wrap"><div class="ss-bar" style="width:55%;background:#d97706"></div></div>
+        <div class="ss-val">S/ 36,500</div>
+      </div>
+      <div class="ss-row">
+        <div class="ss-icon">🛒</div>
+        <div class="ss-name">Bodegas</div>
+        <div class="ss-bar-wrap"><div class="ss-bar" style="width:30%;background:#16a34a"></div></div>
+        <div class="ss-val">S/ 10,700</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div id="detail-overlay">
+  <div id="detail-modal">
+    <div class="dm-header">
+      <div class="dm-info">
+        <h2 id="dm-name">—</h2>
+        <p id="dm-sub">—</p>
+      </div>
+      <button class="dm-close" onclick="closeDetail()">✕</button>
+    </div>
+    <div class="dm-body" id="dm-body"></div>
+    <div class="dm-footer">
+      <button class="btn-secondary" onclick="closeDetail()">Cerrar</button>
+      <button class="btn-primary">Registrar acción</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CLIENTS = [
+  {
+    id: 1, rank: 1,
+    name: "Textilería San José",
+    rubro: "Tienda de ropa", zona: "Castilla",
+    lat: -5.1778, lng: -80.6165,
+    semaforo: "rojo", pulso: "moderado",
+    saldo: 12500, ingresos: 4200, gastos: 3100, ahorro: 1800, cuotas: 650,
+    probAtraso: 15, probAccion: 9,
+    rec: "Proteger mercadería y conservar liquidez. Prioridad alta.",
+    accion: "Contactar antes del 28 nov. Sugerir reubicar stock y no comprometer caja. No ofrecer crédito adicional.",
+    plazo: "28 nov", motivo: "Local en zona de inundación alta. Inventario expuesto. Lluvias 85 mm estimadas.",
+    color: "#dc2626"
+  },
+  {
+    id: 2, rank: 2,
+    name: "Bodega La Esperanza",
+    rubro: "Bodega", zona: "Castilla",
+    lat: -5.1755, lng: -80.6140,
+    semaforo: "rojo", pulso: "vulnerable",
+    saldo: 3200, ingresos: 1800, gastos: 1600, ahorro: 400, cuotas: 310,
+    probAtraso: 22, probAccion: 13,
+    rec: "No impulsar deuda. Evaluar medidas preventivas básicas.",
+    accion: "Visitar negocio. Recordar al cliente sus compromisos. No ofrecer nuevo crédito ni ampliación.",
+    plazo: "28 nov", motivo: "Pulso vulnerable con reserva mínima. Zona de alto riesgo. Dependencia de ventas diarias.",
+    color: "#dc2626"
+  },
+  {
+    id: 3, rank: 3,
+    name: "Ropa Fashion Piura",
+    rubro: "Tienda de ropa", zona: "Piura Centro",
+    lat: -5.1865, lng: -80.6285,
+    semaforo: "rojo", pulso: "moderado",
+    saldo: 8500, ingresos: 3500, gastos: 2600, ahorro: 1200, cuotas: 490,
+    probAtraso: 12, probAccion: 7,
+    rec: "Proteger inventario. Evaluar seguro temporal o traslado de stock.",
+    accion: "Contactar al cliente. Sugerir elevar stock a zonas altas o cámaras seguras. Fecha límite 28 nov.",
+    plazo: "28 nov", motivo: "Zona de riesgo medio-alto. Inventario de ropa muy sensible a humedad e inundación.",
+    color: "#dc2626"
+  },
+  {
+    id: 4, rank: 4,
+    name: "Ferretería Los Andes",
+    rubro: "Ferretería", zona: "Piura Sur",
+    lat: -5.2048, lng: -80.6272,
+    semaforo: "amarillo", pulso: "moderado",
+    saldo: 15000, ingresos: 6200, gastos: 4100, ahorro: 3500, cuotas: 820,
+    probAtraso: 9, probAccion: 6,
+    rec: "Señal mixta. Monitorear pronóstico. No actuar aún.",
+    accion: "Seguimiento en 48 h. Si la alerta escala a rojo, contactar para plan preventivo.",
+    plazo: "30 nov", motivo: "Ubicación en zona de riesgo medio. Situación financiera moderada con reserva.",
+    color: "#d97706"
+  },
+  {
+    id: 5, rank: 5,
+    name: "Bodega El Carmen",
+    rubro: "Bodega", zona: "Piura Centro",
+    lat: -5.1978, lng: -80.6410,
+    semaforo: "amarillo", pulso: "favorable",
+    saldo: 4200, ingresos: 2800, gastos: 1900, ahorro: 2100, cuotas: 290,
+    probAtraso: 6, probAccion: 4,
+    rec: "Situación estable. Mantener monitoreo. Sin acción urgente.",
+    accion: "Informar al cliente sobre la alerta climática. Evaluar nuevamente en 48 h.",
+    plazo: "30 nov", motivo: "Zona de riesgo medio pero pulso financiero favorable. Riesgo bajo de incumplimiento.",
+    color: "#d97706"
+  },
+  {
+    id: 6, rank: 6,
+    name: "Ferretería Norte Piura",
+    rubro: "Ferretería", zona: "Piura Norte",
+    lat: -5.1672, lng: -80.6388,
+    semaforo: "amarillo", pulso: "moderado",
+    saldo: 11200, ingresos: 5100, gastos: 3600, ahorro: 2800, cuotas: 650,
+    probAtraso: 8, probAccion: 5,
+    rec: "Señal mixta. Revisar stock de materiales sensibles al agua.",
+    accion: "Llamada de seguimiento. Verificar si tiene materiales de alto valor en zonas bajas del local.",
+    plazo: "30 nov", motivo: "Pronóstico apunta a zona norte. Riesgo moderado según ubicación y datos históricos.",
+    color: "#d97706"
+  },
+  {
+    id: 7, rank: 7,
+    name: "Ferretería El Constructor",
+    rubro: "Ferretería", zona: "Piura Centro",
+    lat: -5.1947, lng: -80.6318,
+    semaforo: "verde", pulso: "favorable",
+    saldo: 15000, ingresos: 7500, gastos: 4200, ahorro: 6800, cuotas: 780,
+    probAtraso: 4, probAccion: 3,
+    rec: "Puede evaluar compra gradual de inventario de demanda post-lluvia.",
+    accion: "Informar al cliente de oportunidad de demanda post-evento. Evaluar ampliación gradual.",
+    plazo: "—", motivo: "Zona segura. Pulso favorable. Lluvias pueden generar demanda de materiales de reconstrucción.",
+    color: "#16a34a"
+  },
+  {
+    id: 8, rank: 8,
+    name: "Bodega Los Álamos",
+    rubro: "Bodega", zona: "Catacaos",
+    lat: -5.2660, lng: -80.6835,
+    semaforo: "verde", pulso: "moderado",
+    saldo: 3300, ingresos: 2200, gastos: 1700, ahorro: 900, cuotas: 215,
+    probAtraso: 5, probAccion: 4,
+    rec: "Zona no afectada. Monitoreo rutinario.",
+    accion: "Sin acción urgente. Mantener contacto regular con el cliente.",
+    plazo: "—", motivo: "Catacaos fuera del radio de amenaza en pronóstico actual. Situación financiera moderada.",
+    color: "#16a34a"
+  },
+  {
+    id: 9, rank: 9,
+    name: "Ropa Estilo Piura",
+    rubro: "Tienda de ropa", zona: "Piura Norte",
+    lat: -5.1710, lng: -80.6420,
+    semaforo: "verde", pulso: "favorable",
+    saldo: 6200, ingresos: 4100, gastos: 2500, ahorro: 3200, cuotas: 390,
+    probAtraso: 3, probAccion: 2,
+    rec: "Sin riesgo inmediato. Situación sólida.",
+    accion: "Sin acción requerida. Cliente en zona segura con buena capacidad.",
+    plazo: "—", motivo: "Zona norte fuera del radio crítico. Pulso favorable y reserva adecuada.",
+    color: "#16a34a"
+  },
+  {
+    id: 10, rank: 10,
+    name: "Ferretería Central",
+    rubro: "Ferretería", zona: "Piura Centro",
+    lat: -5.1920, lng: -80.6352,
+    semaforo: "verde", pulso: "moderado",
+    saldo: 10300, ingresos: 5800, gastos: 3900, ahorro: 3100, cuotas: 580,
+    probAtraso: 5, probAccion: 3,
+    rec: "Sin riesgo inmediato. Puede evaluar oportunidad post-evento.",
+    accion: "Seguimiento rutinario. Informar sobre posible demanda post-lluvia.",
+    plazo: "—", motivo: "Zona segura. Local elevado. Capacidad de pago sólida.",
+    color: "#16a34a"
+  }
+];
+
+let currentFilter = 'all';
+let markers = {};
+
+// ── MAP ──
+const map = L.map('map', { zoomControl: true }).setView([-5.195, -80.63], 13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© <a href="https://openstreetmap.org">OpenStreetMap</a>',
+  maxZoom: 18
+}).addTo(map);
+
+// flood zone polygons
+const highRisk = L.polygon([
+  [-5.165, -80.620], [-5.185, -80.605], [-5.200, -80.610],
+  [-5.195, -80.635], [-5.175, -80.640]
+], { color: '#dc2626', fillColor: '#dc2626', fillOpacity: 0.12, weight: 1.5, dashArray: '4' }).addTo(map);
+highRisk.bindTooltip('⚠️ Zona de alto riesgo de inundación', { sticky: true });
+
+const medRisk = L.polygon([
+  [-5.155, -80.645], [-5.200, -80.598], [-5.220, -80.608],
+  [-5.215, -80.655], [-5.165, -80.660]
+], { color: '#d97706', fillColor: '#d97706', fillOpacity: 0.07, weight: 1, dashArray: '4' }).addTo(map);
+medRisk.bindTooltip('🟡 Zona de riesgo moderado', { sticky: true });
+
+// markers
+CLIENTS.forEach(c => {
+  const icon = L.divIcon({
+    className: '',
+    html: `<div class="mk-inner" style="background:${c.color}">
+      ${ c.rubro.includes('ropa') ? '👗' : c.rubro.includes('erret') ? '🔧' : '🛒' }
+    </div>`,
+    iconSize: [32, 32], iconAnchor: [16, 16]
+  });
+  const m = L.marker([c.lat, c.lng], { icon }).addTo(map);
+  m.on('click', () => openDetail(c.id));
+  markers[c.id] = m;
+});
+
+// ── ALERTS LIST ──
+function semLabel(s) {
+  return { rojo: '🔴 Amenaza', amarillo: '🟡 Mixto', verde: '🟢 Oportunidad', gris: '⚪ Sin señal' }[s];
+}
+function pulLabel(p) {
+  return { favorable: 'Pulso favorable', moderado: 'Pulso moderado', vulnerable: 'Pulso vulnerable', sininfo: 'Sin información' }[p] || p;
+}
+
+function renderAlerts() {
+  const list = document.getElementById('alerts-list');
+  const filtered = CLIENTS.filter(c => currentFilter === 'all' || c.semaforo === currentFilter);
+  list.innerHTML = filtered.map((c, i) => `
+    <div class="alert-card ${c.semaforo}" id="card-${c.id}" onclick="openDetail(${c.id})">
+      <div class="ac-top">
+        <div class="ac-num">${i + 1}</div>
+        <div class="ac-info">
+          <div class="ac-name">${c.name}</div>
+          <div class="ac-rubro">${c.rubro} · ${c.zona}</div>
+        </div>
+      </div>
+      <div class="ac-badges">
+        <span class="badge s-${c.semaforo}">${semLabel(c.semaforo)}</span>
+        <span class="badge p-${c.pulso}">${pulLabel(c.pulso)}</span>
+      </div>
+      <div class="ac-rec">${c.rec}</div>
+      <div class="ac-meta">
+        <span class="ac-saldo">S/ ${c.saldo.toLocaleString()}</span>
+        <span class="ac-risk ${c.probAtraso >= 15 ? 'high' : c.probAtraso >= 8 ? 'med' : 'low'}">
+          Riesgo ${c.probAtraso}%
+        </span>
+        ${c.plazo !== '—' ? `<span class="ac-date">📅 ${c.plazo}</span>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterAlerts(type, btn) {
+  currentFilter = type;
+  document.querySelectorAll('.flt').forEach(b => {
+    b.className = 'flt';
+    if (b === btn) b.classList.add(`active-${type === 'all' ? 'all' : type}`);
+  });
+  renderAlerts();
+}
+
+// ── DETAIL ──
+function openDetail(id) {
+  const c = CLIENTS.find(x => x.id === id);
+  document.querySelectorAll('.alert-card').forEach(el => el.classList.remove('selected'));
+  const card = document.getElementById(`card-${id}`);
+  if (card) { card.classList.add('selected'); card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  map.setView([c.lat, c.lng], 15, { animate: true });
+
+  document.getElementById('dm-name').textContent = c.name;
+  document.getElementById('dm-sub').textContent = `${c.rubro} · ${c.zona}`;
+
+  const pe_sin = (c.saldo * 0.5 * c.probAtraso / 100).toFixed(0);
+  const pe_con = (c.saldo * 0.5 * c.probAccion / 100).toFixed(0);
+  const beneficio = (pe_sin - pe_con).toFixed(0);
+  const umbral = ((80 / (c.saldo * 0.5) + c.probAccion / 100) * 100).toFixed(1);
+
+  document.getElementById('dm-body').innerHTML = `
+    <div class="dm-section">
+      <h3>Semáforo y Pulso</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="badge s-${c.semaforo}" style="font-size:.78rem;padding:4px 12px">${semLabel(c.semaforo)}</span>
+        <span class="badge p-${c.pulso}" style="font-size:.78rem;padding:4px 12px">${pulLabel(c.pulso)}</span>
+      </div>
+      <div style="margin-top:8px;font-size:.72rem;color:#374151;background:#f8faff;border-radius:7px;padding:8px 10px;border-left:3px solid #003087;line-height:1.5">
+        <strong>Motivo:</strong> ${c.motivo}
+      </div>
+    </div>
+
+    <div class="dm-section">
+      <h3>Situación financiera</h3>
+      <div class="dm-grid">
+        <div class="dm-kv"><div class="k">Saldo crédito</div><div class="v">S/ ${c.saldo.toLocaleString()}</div></div>
+        <div class="dm-kv"><div class="k">Ingresos / mes</div><div class="v">S/ ${c.ingresos.toLocaleString()}</div></div>
+        <div class="dm-kv"><div class="k">Gastos / mes</div><div class="v">S/ ${c.gastos.toLocaleString()}</div></div>
+        <div class="dm-kv"><div class="k">Ahorro disponible</div><div class="v">S/ ${c.ahorro.toLocaleString()}</div></div>
+        <div class="dm-kv"><div class="k">Cuota mensual</div><div class="v">S/ ${c.cuotas.toLocaleString()}</div></div>
+        <div class="dm-kv"><div class="k">Margen neto</div><div class="v">S/ ${(c.ingresos - c.gastos - c.cuotas).toLocaleString()}</div></div>
+      </div>
+    </div>
+
+    <div class="dm-section">
+      <h3>Simulación de riesgo</h3>
+      <div class="sim-box">
+        <div class="sim-row header">
+          <div class="sc">Escenario</div>
+          <div class="sv">P(atraso)</div>
+          <div class="sv">Pérd. esp.</div>
+        </div>
+        <div class="sim-row">
+          <div class="sc">Sin acción</div>
+          <div class="sv" style="color:#dc2626">${c.probAtraso}%</div>
+          <div class="sv" style="color:#dc2626">S/ ${Number(pe_sin).toLocaleString()}</div>
+        </div>
+        <div class="sim-row">
+          <div class="sc">Con acción</div>
+          <div class="sv" style="color:#16a34a">${c.probAccion}%</div>
+          <div class="sv" style="color:#16a34a">S/ ${Number(pe_con).toLocaleString()}</div>
+        </div>
+        <div class="sim-row" style="background:#f0fdf4">
+          <div class="sc" style="font-weight:700">Beneficio neto*</div>
+          <div class="sv"></div>
+          <div class="sd">S/ ${(Number(beneficio) - 80).toLocaleString()}</div>
+        </div>
+      </div>
+      <div style="font-size:.62rem;color:#9ca3af;margin-top:4px">*Supuestos: LGD 50%, costo de acción S/ 80. La acción deja de convenir si P(atraso) resultante > ${umbral}%.</div>
+    </div>
+
+    <div class="dm-section">
+      <h3>Recomendación</h3>
+      <div class="rec-action">
+        <div class="ra-label">Acción sugerida al asesor</div>
+        <div class="ra-text">${c.accion}</div>
+        <div class="ra-meta">
+          ${c.plazo !== '—' ? `<span class="ra-chip">📅 Plazo: ${c.plazo}</span>` : '<span class="ra-chip">Sin urgencia inmediata</span>'}
+          <span class="ra-chip">Decisión: humana</span>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('detail-overlay').classList.add('show');
+}
+
+function closeDetail() {
+  document.getElementById('detail-overlay').classList.remove('show');
+  document.querySelectorAll('.alert-card').forEach(el => el.classList.remove('selected'));
+}
+
+document.getElementById('detail-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('detail-overlay')) closeDetail();
+});
+
+renderAlerts();
+</script>
 </body>
 </html>
