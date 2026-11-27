@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caja Trujillo — Prototipo</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f5f7fa;
+      color: #1a1a2e;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: #003087;
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    header .logo {
+      width: 42px;
+      height: 42px;
+      background: #e8b800;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #003087;
+    }
+    header h1 { font-size: 1.3rem; font-weight: 600; }
+    header p { font-size: 0.8rem; opacity: 0.75; }
+
+    nav {
+      background: #002070;
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+    }
+    nav a {
+      color: rgba(255,255,255,0.75);
+      text-decoration: none;
+      padding: 0.75rem 1.25rem;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      transition: all 0.2s;
+      border-bottom: 3px solid transparent;
+    }
+    nav a:hover, nav a.active {
+      color: white;
+      border-bottom-color: #e8b800;
+      background: rgba(255,255,255,0.05);
+    }
+
+    main {
+      flex: 1;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #003087 0%, #0055cc 100%);
+      color: white;
+      border-radius: 16px;
+      padding: 2.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .hero h2 { font-size: 1.6rem; margin-bottom: 0.5rem; }
+    .hero p { opacity: 0.85; font-size: 0.95rem; }
+    .hero .balance {
+      text-align: right;
+    }
+    .hero .balance span { display: block; font-size: 0.8rem; opacity: 0.7; margin-bottom: 0.25rem; }
+    .hero .balance strong { font-size: 2rem; font-weight: 700; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border: 1px solid #e8eaf0;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(0,48,135,0.12);
+    }
+    .card .icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      margin-bottom: 0.9rem;
+    }
+    .card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.3rem; }
+    .card p { font-size: 0.8rem; color: #666; }
+
+    .icon.blue   { background: #e8f0fe; }
+    .icon.yellow { background: #fef9e7; }
+    .icon.green  { background: #e8f5e9; }
+    .icon.red    { background: #fce4ec; }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #003087;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .table-wrap {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border: 1px solid #e8eaf0;
+      overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      background: #f0f4ff;
+      text-align: left;
+      padding: 0.85rem 1.25rem;
+      font-size: 0.8rem;
+      color: #555;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    td {
+      padding: 0.85rem 1.25rem;
+      font-size: 0.88rem;
+      border-top: 1px solid #f0f2f7;
+    }
+    tr:hover td { background: #f8faff; }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge.green { background: #e8f5e9; color: #2e7d32; }
+    .badge.yellow { background: #fef9e7; color: #f57f17; }
+    .badge.red { background: #fce4ec; color: #c62828; }
+
+    footer {
+      background: #001a5e;
+      color: rgba(255,255,255,0.5);
+      text-align: center;
+      padding: 1.25rem;
+      font-size: 0.78rem;
+    }
+
+    .coming-soon-banner {
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      border-radius: 10px;
+      padding: 0.75rem 1.25rem;
+      font-size: 0.85rem;
+      color: #795548;
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">CT</div>
+    <div>
+      <h1>Caja Trujillo</h1>
+      <p>Sistema de Gestión Integral</p>
+    </div>
+  </header>
+
+  <nav>
+    <a href="#" class="active">Inicio</a>
+    <a href="#">Clientes</a>
+    <a href="#">Créditos</a>
+    <a href="#">Ahorros</a>
+    <a href="#">Operaciones</a>
+    <a href="#">Reportes</a>
+    <a href="#">Configuración</a>
+  </nav>
+
+  <main>
+    <div class="coming-soon-banner">
+      🚧 Prototipo visual — en desarrollo activo. Las funciones están próximamente disponibles.
+    </div>
+
+    <div class="hero">
+      <div>
+        <h2>Bienvenido al Panel</h2>
+        <p>Resumen de operaciones del día — 27 de noviembre, 2026</p>
+      </div>
+      <div class="balance">
+        <span>Cartera Total</span>
+        <strong>S/ 128,450,000</strong>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="icon blue">🏦</div>
+        <h3>Nuevos Créditos</h3>
+        <p>24 solicitudes hoy</p>
+      </div>
+      <div class="card">
+        <div class="icon yellow">👤</div>
+        <h3>Clientes Activos</h3>
+        <p>12,340 registrados</p>
+      </div>
+      <div class="card">
+        <div class="icon green">💰</div>
+        <h3>Depósitos del Día</h3>
+        <p>S/ 340,000 ingresados</p>
+      </div>
+      <div class="card">
+        <div class="icon red">⚠️</div>
+        <h3>Mora Crítica</h3>
+        <p>18 casos pendientes</p>
+      </div>
+    </div>
+
+    <div class="section-title">📋 Últimas Operaciones</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>N° Operación</th>
+            <th>Cliente</th>
+            <th>Tipo</th>
+            <th>Monto</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>OP-20261127-001</td>
+            <td>María López Ruiz</td>
+            <td>Crédito Pyme</td>
+            <td>S/ 15,000</td>
+            <td><span class="badge green">Aprobado</span></td>
+          </tr>
+          <tr>
+            <td>OP-20261127-002</td>
+            <td>Carlos Mendoza Torres</td>
+            <td>Ahorro Plus</td>
+            <td>S/ 2,500</td>
+            <td><span class="badge yellow">Pendiente</span></td>
+          </tr>
+          <tr>
+            <td>OP-20261127-003</td>
+            <td>Rosa Quiliche Vega</td>
+            <td>Crédito Personal</td>
+            <td>S/ 5,000</td>
+            <td><span class="badge green">Aprobado</span></td>
+          </tr>
+          <tr>
+            <td>OP-20261127-004</td>
+            <td>Jorge Aliaga Pérez</td>
+            <td>Crédito Hipotecario</td>
+            <td>S/ 85,000</td>
+            <td><span class="badge red">Revisión</span></td>
+          </tr>
+          <tr>
+            <td>OP-20261127-005</td>
+            <td>Lucía Reyes Castillo</td>
+            <td>Depósito a Plazo</td>
+            <td>S/ 10,000</td>
+            <td><span class="badge green">Aprobado</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer>
+    © 2026 Caja Trujillo — Prototipo Interno. Todos los derechos reservados.
+  </footer>
+
+</body>
+</html>
