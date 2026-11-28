@@ -1,0 +1,92 @@
+1
+Identificación de la propuesta
+Desafío seleccionado
+RIE-01 Inteligencia Predictiva de Riesgo Climático y Crediticio para Microfinanzas
+
+Nombre de la solución
+APOC(Alerta para Proteger y Oportunidad para Crecer)
+
+2
+Concepto de solución
+¿En qué consiste su solución y cómo aborda la problemática del desafío?
+Problema de fondo: Hoy el asesor de Caja Trujillo se entera del riesgo climático cuando el cliente ya dejó de pagar. No tiene forma de anticipar ni de actuar.
+
+APOC es una aplicación web que convierte el pronóstico climático en decisiones financieras concretas para el asesor. No se limita a alertar: como conocemos lo que viene (pronóstico + memoria de eventos pasados similares), y evaluamos cuánto aguanta cada negocio (Pulso Financiero), podemos ofrecer alternativas reales no solo decir "cuidado", sino "este cliente puede reestructurar su cuota", "este otro tiene margen para abastecerse antes de que suba el precio", "a este no le ofrezcas más deuda porque no la resiste".
+
+Arranca con ferreterías, tiendas de ropa y bodegas de Piura. Funciona así: ubica cada negocio en el mapa, cruza su posición con zonas de amenaza y el pronóstico, evalúa su salud financiera (ingresos, gastos, ahorro, deuda, cuotas, atrasos) y entrega al asesor una lista priorizada con el motivo, el plazo y la acción sugerida proteger, aprovechar o no mover. La decisión siempre es humana. APOC no aprueba ni rechaza créditos: le da al asesor la información que hoy no tiene para actuar antes del atraso.
+
+¿Cómo funcionaría su solución?
+Recibe el pronóstico y la lluvia histórica, las zonas de amenaza y los datos del cliente: ubicación, rubro, ingresos, gastos, ahorro, deuda, cuotas y atrasos. En el prototipo la cartera será sintética.
+Luego trabaja en cuatro módulos. La Memoria Climática y Financiera busca lluvias pasadas parecidas y muestra patrones financieros simulados. El Semáforo Climático indica oportunidad (verde), señales mixtas (amarillo), amenaza (rojo) o ausencia de señal (sin color). El peligro tiene prioridad sobre la oportunidad. El Pulso Financiero clasifica la capacidad del cliente en favorable, moderada, vulnerable o sin información. El Motor de Recomendaciones estima el riesgo de atraso, compara actuar o no actuar y prioriza los casos.
+Al actualizarse el pronóstico, el asesor recibe en la aplicación una alerta con motivo, plazo y acción sugerida. Revisa, decide, contacta al cliente y registra lo ocurrido. El resultado es una lista priorizada, un mapa y un resumen del saldo expuesto por zona y sector.
+
+¿Qué diferencia su solución de otras alternativas existentes?
+Existen herramientas que miden exposición climática en carteras, pero medir no es resolver: le dicen al banco "tienes X millones expuestos" y ahí termina. El asesor en campo sigue sin saber qué hacer con el cliente que tiene enfrente.
+
+APOC cierra ese hueco porque no es una herramienta de análisis: es un flujo de trabajo diario. Une cinco cosas que hoy no están conectadas: cruza clima con la capacidad real del negocio incluidas cuotas con otras entidades para saber si aguanta o no. El semáforo muestra amenazas y oportunidades, pero el Pulso Financiero filtra: nunca impulsa deuda a quien no la resiste. Compara actuar contra no actuar y muestra si la acción compensa su costo. Prioriza por lo que el asesor puede gestionar hoy. Y explica el motivo de cada recomendación.
+
+Para Caja Trujillo, esto no es un reporte más: es el canal que conecta el pronóstico con la acción en campo. Para el cliente, es prepararse en vez de enterarse.
+
+Material visual complementario
+No especificado
+
+Enlace complementario
+https://caja-trujillo-prototipo.vercel.app
+
+3
+Impacto esperado
+¿Qué impacto generaría su solución y cómo contribuiría al resultado esperado del desafío?
+El impacto se mide en tres niveles, y en los tres APOC se vuelve parte de la operación no un complemento opcional.
+
+Para Caja Trujillo: Hoy la cartera expuesta a clima se gestiona de forma reactiva cuando aparece la mora, ya es pérdida. Con APOC, el banco puede identificar la cartera en riesgo antes del evento, dimensionar la pérdida esperada con y sin acción, y tomar decisiones de provisiones y cobertura con tiempo. Una vez que el equipo de riesgo opera con esta visibilidad, volver a operar a ciegas no es una opción.
+
+Para el asesor: Recibe una lista diaria de casos con motivo, plazo y acción no tiene que adivinar a quién llamar ni qué ofrecer. APOC se convierte en su herramienta de gestión de cartera en zona de riesgo climático. Sin ella, vuelve a reaccionar cuando el cliente ya incumplió.
+
+Para el cliente: Se prepara, cuida su liquidez y recibe alternativas que se ajustan a su realidad no una oferta genérica. El negocio que protege su mercadería a tiempo o ajusta su cuota antes de la inundación tiene una probabilidad real de sobrevivir el evento sin romper su historial crediticio.
+
+Ejemplo ilustrativo: saldo de S/ 10 000, pérdida del 50% si incumple, probabilidad de incumplimiento que baja de 12% a 8% con acción preventiva. La pérdida esperada pasa de S/ 600 a S/ 400. Con un costo de acción de S/ 80, el beneficio neto es S/ 120. Estos son supuestos la reducción real de la mora se validaría con un piloto que compare un grupo que usa la herramienta con otro que no. En el prototipo mediremos saldo expuesto, calidad del modelo frente a una regla simple, y priorización de 100 clientes en menos de 10 segundos.
+
+El punto central: APOC no genera un informe que se lee una vez. Genera un flujo que, una vez adoptado, se integra en la operación diaria del asesor y en la gestión de riesgo del banco. Quitarlo después significaría perder visibilidad sobre la cartera expuesta.
+
+4
+Enfoque tecnológico
+¿Cuál será el enfoque tecnológico de su solución?
+Python, Pandas y NumPy procesan los datos. GeoPandas cruza las ubicaciones con las zonas de amenaza. scikit learn entrena un modelo de regresión logística o árboles de decisión para estimar el riesgo de atraso. FastAPI entrega los resultados, SQLite los almacena y React con Leaflet muestra mapa, alertas y fichas.
+El flujo es: fuentes de clima y cartera sintética, cálculo del semáforo y del Pulso, predicción y simulación, alerta y decisión del asesor. Es adecuado porque usa herramientas abiertas, puede ejecutarse en una laptop y mantiene visibles las reglas para explicar cada resultado.
+Licencias: Python usa la licencia PSF, Pandas, NumPy, GeoPandas, scikit learn y Leaflet usan licencias BSD, FastAPI y React usan MIT y SQLite es de dominio público. Open Meteo es gratuito solo para uso no comercial y exige atribución (CC BY 4.0). NASA POWER indica CC BY 4.0. OpenStreetMap exige atribución y respetar sus límites de uso. Falta revisar las condiciones de SIGRID y SENAMHI.
+
+Punto de partida
+Desarrollo desde cero
+
+¿Identifican alguna limitación o riesgo técnico relevante para el desarrollo de su solución?
+Los datos sintéticos prueban el funcionamiento, no la precisión real: lo declararemos y compararemos el modelo con una regla simple.
+Las capas de inundación de SIGRID pueden ser imágenes difíciles de cruzar: si no sirven, usaremos zonas simuladas e identificadas.
+El pronóstico es una estimación y la lluvia histórica de NASA POWER no distingue barrios: lo contrastaremos con avisos de SENAMHI.
+Las APIs pueden fallar: guardaremos una copia de los datos.
+Los umbrales y el efecto de cada acción son supuestos: serán editables.
+Puede haber sesgos por zona o rubro: los revisaremos y la decisión seguirá siendo humana.
+
+5
+Alcance del prototipo
+¿Qué construirán durante el hackathon?
+Construiremos una aplicación web/mobile con una cartera sintética de al menos 10 clientes, mapa, Semáforo Climático, Pulso Financiero, modelo predictivo con simulación, y alertas con recomendación y priorización.
+La funcionalidad crítica que deberá quedar operativa es el flujo completo: al cargar un pronóstico, la aplicación identifica los negocios amenazados, evalúa su capacidad, estima el riesgo y entrega al asesor una lista priorizada de alertas con su motivo y acción.
+En versión mínima construiremos la memoria de eventos, el registro del resultado y el escenario de efecto en estados financieros.
+
+¿Qué resultado funcional esperan demostrar al finalizar el hackathon?
+Demostraremos qué ocurre ante un escenario de lluvia intensa en Piura con tres negocios ficticios. Una tienda de ropa con semáforo rojo y Pulso moderado recibe la sugerencia de proteger mercadería y conservar liquidez. Una ferretería con semáforo verde y Pulso favorable puede evaluar una compra gradual. Una bodega con semáforo verde y Pulso vulnerable no recibe un impulso a endeudarse.
+Verificaremos que los tres casos den el resultado esperado, que ningún cliente vulnerable reciba una sugerencia de deuda, que cada recomendación muestre motivo y fecha, que 10 clientes se prioricen en menos de 10 segundos y cómo se compara el modelo con la regla simple en precisión, exhaustividad y calibración. El aporte al desafío se mostrará con el saldo expuesto y la pérdida esperada con y sin acción, bajo supuestos visibles.
+
+¿Qué funcionalidades o capacidades quedarán fuera del alcance del prototipo?
+Quedan fuera: sequías, friajes y temperaturas extremas, otros segmentos de cartera, cobertura nacional, aplicación móvil, envío automático por WhatsApp, chatbot, seguros, desembolsos, integración con sistemas de Caja Trujillo, captación de clientes y aprobación automática de créditos. Tampoco demostraremos una reducción real de la mora, que requiere datos reales y un piloto
+
+6
+Datos e insumos
+Tipo de requerimiento
+Requerimiento deseable de datos e insumos
+Datos e insumos deseables
+Información de eventos climáticos
+Actividad económica y sector
+Datos históricos y escenarios climáticos
+¿Cómo contribuirían estos datos e insumos a mejorar su solución?
+Los eventos climáticos calibran el Semáforo y reducen falsas alarmas. La actividad económica permite modelar vulnerabilidad por rubro, ya que una bodega y una ferretería reaccionan distinto ante una inundación. Los datos históricos alimentan la Memoria Climática para comparar el pronóstico actual con eventos pasados y ajustar los umbrales del modelo predictivo.
